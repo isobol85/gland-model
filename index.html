@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gland Model">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
+<title>How much of the gland comes out? HoLEP vs AquaTURP vs TURP</title>
+<meta name="description" content="HoLEP vs AquaTURP vs TURP: percent of the prostate removed, by gland size. Slide the assumptions and watch the curves.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How much of the gland comes out?">
+<meta property="og:description" content="HoLEP vs AquaTURP vs TURP, by prostate size. Slide the assumptions and watch the curves.">
+<meta property="og:url" content="https://isobol85.github.io/gland-model/">
+<meta property="og:image" content="https://isobol85.github.io/gland-model/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Line chart: HoLEP keeps rising with prostate size, AquaTURP falls away in large glands, TURP drops early.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root {
+    --bg: #ffffff; --ink: #1c1c1c; --ink-2: #5a5a57; --ink-3: #8b8b87; --rule: #e3e2dc; --panel: #f5f4f0;
+    --holep: #2a78d6; --aqua: #1baf7a; --turp: #eb6834; --focus: #2a78d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #161615; --ink: #ececea; --ink-2: #b3b2ad; --ink-3: #85847f; --rule: #2e2e2c; --panel: #1f1f1e; }
+  }
+  :root[data-theme="dark"] { --bg: #161615; --ink: #ececea; --ink-2: #b3b2ad; --ink-3: #85847f; --rule: #2e2e2c; --panel: #1f1f1e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .byline { font-size: 13px; color: var(--ink-3); margin: 0 0 12px; }
+  .lede { color: var(--ink-2); margin: 0 0 24px; }
+  .control { margin: 0 0 14px; }
+  .control .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 4px; }
+  .control label { color: var(--ink-2); }
+  .control output { font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; margin: 0; accent-color: var(--ink); }
+  input[type=range]:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+  .reset { background: none; border: 0; padding: 0; color: var(--ink-3); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .knees { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 12px 0; margin: 18px 0; }
+  .knees div span { display: block; font-size: 13px; color: var(--ink-2); }
+  .knees div strong { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+  .chart { position: relative; width: 100%; height: 365px; }
+  .readout { position: absolute; right: 6px; top: 30%; z-index: 1; pointer-events: none; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 3px 7px 4px; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .readout .ro-x { color: var(--ink-2); font-weight: 600; margin-bottom: 1px; }
+  .readout .sw { display: inline-block; width: 16px; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+  .readout .sw.h { border-color: var(--holep); }
+  .readout .sw.a { border-color: var(--aqua); border-top-style: dotted; }
+  .readout .sw.t { border-color: var(--turp); border-top-style: dashed; }
+  .note { font-size: 13px; color: var(--ink-3); line-height: 1.5; margin: 10px 0 0; }
+  h2 { font-size: 17px; font-weight: 600; margin: 32px 0 8px; }
+  p { margin: 0 0 12px; }
+  .method p { color: var(--ink-2); font-size: 15px; }
+  .method b { color: var(--ink); font-weight: 600; }
+  .sources { padding-left: 18px; margin: 0; font-size: 14px; color: var(--ink-2); }
+  .sources li { margin-bottom: 6px; }
+  a { color: var(--ink); }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (max-width: 380px) { h1 { font-size: 23px; } .knees div strong { font-size: 21px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>How much of the gland comes out?</h1>
+  <p class="byline">Model v1.1, Ilya Sobol MD, December 2026</p>
+  <p class="lede">Percent of prostate tissue removed, by gland size, for HoLEP, AquaTURP and TURP. This is a geometric model calibrated to published series, not a dataset. Slide the assumptions and watch the curves.</p>
+
+  <div class="control">
+    <div class="row"><label for="g">TURP resects</label><output id="g-out" for="g">25 g</output></div>
+    <input type="range" min="12" max="40" step="1" value="25" id="g">
+  </div>
+  <div class="control">
+    <div class="row"><label for="lp">Loop cleanup after waterjet (Aquablation)</label><output id="lp-out" for="lp">10 g</output></div>
+    <input type="range" min="0" max="20" step="1" value="10" id="lp">
+  </div>
+  <div class="control">
+    <div class="row"><label for="e">Gland shape: length ÷ width</label><output id="e-out" for="e">1.3×</output></div>
+    <input type="range" min="1" max="2" step="0.1" value="1.3" id="e">
+  </div>
+  <button class="reset" id="reset" type="button">Reset to defaults</button>
+
+  <div class="knees">
+    <div><span>TURP drops under 80% of HoLEP at</span><strong id="tk">43 g</strong></div>
+    <div><span>AquaTURP* drops under 80% of HoLEP at</span><strong id="ak">111 g</strong></div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background: var(--holep)"></i>HoLEP</span>
+    <span><i style="background: repeating-linear-gradient(90deg, var(--aqua) 0 3px, transparent 3px 6px)"></i>AquaTURP*</span>
+    <span><i style="background: repeating-linear-gradient(90deg, var(--turp) 0 7px, transparent 7px 11px)"></i>TURP</span>
+  </div>
+  <div class="chart">
+    <div class="readout" id="ro" aria-live="polite">
+      <div class="ro-x" id="ro-x">80 g</div>
+      <div><span class="sw h"></span><span id="ro-h">–</span></div>
+      <div><span class="sw a"></span><span id="ro-a">–</span></div>
+      <div><span class="sw t"></span><span id="ro-t">–</span></div>
+    </div>
+    <canvas id="c" role="img" aria-label="Percent of prostate tissue removed by prostate size for HoLEP, AquaTURP and TURP, 20 to 300 grams">All three curves sit between 52 and 69 percent for glands of 20 to 40 grams. TURP falls steeply after about 43 grams. AquaTURP stays within about 8 points of HoLEP up to 80 grams then falls away, reaching about 36 percent at 300 grams. HoLEP rises continuously to 93 percent at 300 grams. A strip under the x axis shows the approximate share of BPH surgery patients by gland size: about 70 percent under 80 grams, 25 percent from 80 to 150, and 5 percent above 150.</canvas>
+  </div>
+  <p class="note">The strip is approximate. Green, AquaTURP within a few points of HoLEP. Amber, depends on the gland. Blue, enucleation territory. Synthesized from procedure-specific cohorts, so treat as ±10 points.</p>
+  <p class="note">* AquaTURP = waterjet ablation (225° arc, 24 mm reach) plus resectoscope hemostasis and a bounded loop cleanup of residual and anterior tissue in the same session. Anterior tissue beyond the cleanup allowance is left uncounted. The lighter segment beyond 150 g is outside any published debulking data.</p>
+
+  <section class="method">
+    <h2>How the model works</h2>
+    <p><b>HoLEP</b> follows the surgical plane and removes the adenoma, leaving the peripheral zone. What stays behind levels off toward a fixed 25 g as glands enlarge (about 11 g of a 30 g gland, 22 g of a 300 g gland), so the percentage removed keeps rising: about 64% of a 30 g gland, 75% at 60 g, 87% at 150 g, 93% at 300 g.</p>
+    <p><b>TURP</b> resects up to about 90% of the adenoma in a small gland, but the amount is capped by time, bleeding and absorption at a fixed weight — historically 20 to 25 g, and stable since the 1989 AUA cooperative study. Past that cap the curve is simply grams resected divided by gland size.</p>
+    <p><b>AquaTURP</b> is the waterjet plus the loop. The jet is modeled from the device's published limits: a 225° sweep that spares the anterior tissue, a maximum cut depth of about 24 mm, and a 7 cm treatment length that is extended by re-passing. Within reach it takes roughly three-quarters of the adenoma. The resectoscope then removes what the jet left, up to the cleanup allowance you set. The gland is treated as an ellipsoid, and the limit that matters is its width: length is handled by repositioning the handpiece, depth is not. As the adenoma's half-width approaches the jet's reach (near 115 g for a gland 30% longer than it is wide; later for elongated glands) the reachable fraction shrinks with the square of the radius, which is what bends the curve down. The shoulder is rounded because glands hit that limit at different sizes.</p>
+    <p>The two knees reported above mark where each curve falls below 80% of what HoLEP removes at the same size. Below about 40 g the AquaTURP line and above about 150 g all lines are geometry rather than measured data. The population strip is a synthesis, not a survey: community cohorts put the mean gland near 28 mL and only about 5% of BPH clinic patients at 80 mL or more, while surgical cohorts run larger and vary by center (26% over 80 mL at an enucleation center, 30% at or above 100 cc at a TURP center, about half at or above 80 cc in a large Aquablation practice). Roughly 70% of surgical patients under 80 g, 25% between 80 and 150, 5% above 150 is the best blended estimate. The shape slider shows why a long, narrow 200 g gland can still do reasonably with AquaTURP while a round one cannot.</p>
+  </section>
+
+  <section>
+    <h2>Sources</h2>
+    <ol class="sources">
+      <li>Mebust WK et al. Transurethral prostatectomy: immediate and postoperative complications, 3,885 patients. J Urol 1989 — mean 22 g resected. <a href="https://emedicine.medscape.com/article/449781-overview">Summary</a></li>
+      <li>Resection weights stable 1990–2010 (22.9, 22.6, 20.8 g). Ann R Coll Surg Engl 2018. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5958867/">PMC5958867</a></li>
+      <li>Resected tissue 22.3 g, about 42% of gland volume; no surgeon exceeded 50%. Int Braz J Urol. <a href="http://www.scielo.br/j/ibju/a/VZ9Dr3XvHtrYWRNMjfMvrZd/?lang=en">Article</a></li>
+      <li>Gilling P et al. Aquablation technique: 225° maximum sweep, 25 mm maximum cut depth. Can J Urol 2016. <a href="https://www.canjurol.com/html/free-articles/JUv23_I06_16_FREE_DrGilling.pdf">PDF</a></li>
+      <li>FDA 510(k) K240200 (HYDROS): 225° rotation, 24.3 mm maximum penetration depth. <a href="https://fda.innolitics.com/submissions/GU/subpart-e%E2%80%94surgical-devices/PZP/K240200">Summary</a></li>
+      <li>Helfand B et al. Aquablation in very large prostates: 7 cm maximum ablation length, 2.4 cm depth, multiple passes. Can J Urol 2022. <a href="https://www.canjurol.com/html/free-articles/2022/29-02/15_FREE_DrHelfandS.pdf">PDF</a></li>
+      <li>WATER II (80–150 mL): mean 1.8 passes; 56% two passes, 10% three or more. J Urol 2023. <a href="https://www.auajournals.org/doi/10.1097/JU.0000000000003483">Article</a></li>
+      <li>OPEN WATER (mean 59 mL): prostate volume down 36% at 3 months. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7073705/">PMC7073705</a></li>
+      <li>WATER III (about 100 mL, vs laser enucleation): volume down 50% after Aquablation; enucleation greater. Eur Urol Open Sci 2026. <a href="https://www.sciencedirect.com/science/article/pii/S2405456926000064">Article</a></li>
+      <li>Population strip inputs: Olmsted County community mean volume about 28 mL and a BPH clinic database with 4.5% at 80 mL or more (<a href="https://icurology.org/DOIx.php?id=10.4111%2Ficu.2017.58.5.359">Investig Clin Urol 2017</a>); 26% over 80 mL among 644 enucleations (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12695714/">PMC12695714</a>); 30% at or above 100 cc among 238 TURPs (<a href="https://jurolsurgery.org/articles/comparing-outcomes-of-transurethral-resection-of-the-prostate-in-men-with-greater-than-or-less-than-100-cc-prostate-volume-a-single-centre-study/jus.galenos.2021.0020">J Urol Surg 2021</a>); 304 of 628 Aquablations at or above 80 cc (<a href="https://link.springer.com/article/10.1007/s00345-026-06588-7">World J Urol 2026</a>).</li>
+    </ol>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>window.Chart || document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"><\/script>');</script>
+<script>
+(function () {
+  var css = getComputedStyle(document.documentElement);
+  var ink2 = css.getPropertyValue('--ink-2').trim(), rule = css.getPropertyValue('--rule').trim();
+  var HOLEP = css.getPropertyValue('--holep').trim(), AQUA = css.getPropertyValue('--aqua').trim(), TURP = css.getPropertyValue('--turp').trim();
+  var AQUA_FADE = 'rgba(27, 175, 122, 0.4)';
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var theme = document.documentElement.getAttribute('data-theme');
+  var isDark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  var JET = 2.4, MARGIN = 0.2, ARC = 0.85, CONFORM = 0.9, LOOP_DONE = 0.9, TURP_DONE = 0.9;
+  var PZ = 25; // grams left after HoLEP: the level large glands approach; small glands leave less (see pzLeft)
+  var DEFAULTS = { g: 25, lp: 10, e: 1.3 };
+
+  function pzLeft(v, p) { return p * v / (v + 40); }
+  function adenoma(v, p) { return v - pzLeft(v, p); }
+  function holep(v, p) { return adenoma(v, p) / v * 100; }
+  function softmin(a, b) { var k = 3; return -k * Math.log(Math.exp(-a / k) + Math.exp(-b / k)); }
+  function softmax(a, b) { var k = 3; return k * Math.log(Math.exp(a / k) + Math.exp(b / k)); }
+  function softminK(a, b, k) { return -k * Math.log(Math.exp(-a / k) + Math.exp(-b / k)); }
+  function turp(v, g, p) { return softmin(g, TURP_DONE * adenoma(v, p)) / v * 100; }
+  function aqua(v, p, lp, g, e) {
+    var va = adenoma(v, p);
+    var width = Math.cbrt(va / (0.5236 * e));
+    var ra = width / 2;
+    var reach = softminK(1, JET / (ra - MARGIN), 0.08);
+    var jet = ARC * CONFORM * reach * reach * va;
+    var loop = softmin(lp, LOOP_DONE * (va - jet));
+    return Math.min(holep(v, p), (jet + Math.max(0, loop)) / v * 100);
+  }
+  function r(x) { return Math.round(x * 10) / 10; }
+  function build(g, p, lp, e) {
+    var h = [], a = [], t = [];
+    for (var v = 20; v <= 300; v += 5) {
+      h.push({ x: v, y: r(holep(v, p)) });
+      a.push({ x: v, y: r(aqua(v, p, lp, g, e)) });
+      t.push({ x: v, y: r(turp(v, g, p)) });
+    }
+    return { h: h, a: a, t: t };
+  }
+  function knee(fn, p) {
+    for (var v = 20; v <= 300; v += 1) { if (fn(v) < 0.8 * holep(v, p)) return v + ' g'; }
+    return 'never';
+  }
+
+  // Approximate share of men undergoing BPH surgery, by gland size (synthesis of procedure cohorts; see Sources)
+  var BANDS = [
+    { from: 20, to: 80, share: 70, label: '<80 g', rgb: '27, 175, 122', color: 'rgba(27, 175, 122, 0.38)' },
+    { from: 80, to: 150, share: 25, label: '80–150 g', rgb: '214, 140, 36', color: 'rgba(214, 140, 36, 0.36)' },
+    { from: 150, to: 300, share: 5, label: '>150 g', rgb: '42, 120, 214', color: 'rgba(42, 120, 214, 0.30)' }
+  ];
+  var bandPlugin = {
+    id: 'populationStrip',
+    beforeDatasetsDraw: function (chart) {
+      var x = chart.scales.x, area = chart.chartArea, c = chart.ctx;
+      var fadeTop = area.bottom - (area.bottom - area.top) * 0.35;
+      c.save();
+      BANDS.forEach(function (b) {
+        var x0 = x.getPixelForValue(b.from), x1 = x.getPixelForValue(b.to);
+        var grad = c.createLinearGradient(0, area.bottom, 0, fadeTop);
+        grad.addColorStop(0, 'rgba(' + b.rgb + ', 0.09)');
+        grad.addColorStop(1, 'rgba(' + b.rgb + ', 0)');
+        c.fillStyle = grad;
+        c.fillRect(x0, fadeTop, x1 - x0, area.bottom - fadeTop);
+      });
+      c.restore();
+    },
+    afterDraw: function (chart) {
+      var x = chart.scales.x, c = chart.ctx, h = chart.height, area = chart.chartArea;
+      var top = h - 24, bar = 7;
+      c.save();
+      c.font = '10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      c.textBaseline = 'top';
+      c.textAlign = 'left';
+      c.fillStyle = ink2;
+      c.fillText('Share of BPH surgery patients, by gland size', area.left, top - 15);
+      c.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      c.textAlign = 'center';
+      BANDS.forEach(function (b) {
+        var x0 = x.getPixelForValue(b.from), x1 = x.getPixelForValue(b.to);
+        c.fillStyle = b.color;
+        c.fillRect(x0 + 1, top, x1 - x0 - 2, bar);
+        c.fillStyle = ink2;
+        c.fillText(b.label + ' ≈' + b.share + '%', (x0 + x1) / 2, top + bar + 3);
+      });
+      c.restore();
+    }
+  };
+  var d = build(DEFAULTS.g, PZ, DEFAULTS.lp, DEFAULTS.e);
+  var ch = new Chart(document.getElementById('c'), {
+    plugins: [bandPlugin],
+    type: 'line',
+    data: { datasets: [
+      { label: 'HoLEP', data: d.h, borderColor: HOLEP, borderWidth: 2.5, pointRadius: 0, tension: 0.4 },
+      { label: 'AquaTURP*', data: d.a, borderColor: AQUA, borderWidth: 2.5, borderDash: [3, 3], pointRadius: 0, tension: 0.4,
+        segment: { borderColor: function (ctx) { return ctx.p0.parsed.x >= 150 ? AQUA_FADE : undefined; } } },
+      { label: 'TURP', data: d.t, borderColor: TURP, borderWidth: 2.5, borderDash: [7, 4], pointRadius: 0, tension: 0.4 }
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { bottom: 40 } },
+      animation: reduced ? false : { duration: 300 },
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { enabled: false, external: function (ctx) {
+        var pts = ctx.tooltip && ctx.tooltip.dataPoints;
+        if (pts && pts.length) { lastX = pts[0].parsed.x; setReadout(); }
+      } } },
+      scales: {
+        x: { type: 'linear', min: 20, max: 300, title: { display: true, text: 'Prostate size (g)', color: ink2 }, ticks: { color: ink2, stepSize: 50 }, grid: { display: false } },
+        y: { min: 0, max: 100, title: { display: true, text: '% of gland removed (by specimen weight)', color: ink2 }, ticks: { color: ink2, callback: function (v) { return v + '%'; } }, grid: { color: rule } }
+      }
+    }
+  });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var lastX = 80;
+  function setReadout() {
+    var g = +$('g').value, p = PZ, lp = +$('lp').value, e = +$('e').value;
+    $('ro-x').textContent = lastX + ' g';
+    $('ro-h').textContent = Math.round(holep(lastX, p)) + '%';
+    $('ro-a').textContent = Math.round(aqua(lastX, p, lp, g, e)) + '%';
+    $('ro-t').textContent = Math.round(turp(lastX, g, p)) + '%';
+  }
+  function update() {
+    var g = +$('g').value, p = PZ, lp = +$('lp').value, e = +$('e').value;
+    var n = build(g, p, lp, e);
+    ch.data.datasets[0].data = n.h; ch.data.datasets[1].data = n.a; ch.data.datasets[2].data = n.t;
+    ch.update();
+    $('g-out').textContent = g + ' g'; $('lp-out').textContent = lp + ' g'; $('e-out').textContent = e.toFixed(1) + '×';
+    $('tk').textContent = knee(function (v) { return turp(v, g, p); }, p);
+    $('ak').textContent = knee(function (v) { return aqua(v, p, lp, g, e); }, p);
+    setReadout();
+  }
+  ['g', 'lp', 'e'].forEach(function (id) { $(id).addEventListener('input', update); });
+  $('reset').addEventListener('click', function () {
+    $('g').value = DEFAULTS.g; $('lp').value = DEFAULTS.lp; $('e').value = DEFAULTS.e; update();
+  });
+  update();
+})();
+</script>
+</body>
+</html>
